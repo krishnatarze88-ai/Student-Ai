@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Study & Paper Checker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --user-msg: #2563eb;
+      --ai-msg: #1e293b;
+      --border: #334155;
+      --danger: #ef4444;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --user-msg: #2563eb;
+      --ai-msg: #ffffff;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 20;
+    }
+    .header-left, .header-right { display: flex; align-items: center; gap: 8px; }
+    .title-wrap { display: flex; flex-direction: column; margin-left: 4px; }
+    .app-title { font-size: 16px; font-weight: 700; }
+    .mode-badge { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: var(--surface-2); }
+
+    /* Dropdown Menu (3 Dots) */
+    .dropdown {
+      position: absolute;
+      top: 56px;
+      right: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      min-width: 210px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 40;
+    }
+    .dropdown.open { display: flex; }
+    .dropdown button {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dropdown button:active, .dropdown button:hover { background: var(--surface-2); }
+
+    /* Sidebar (3 Lines Menu) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      z-index: 50;
+    }
+    .overlay.open { display: block; }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 280px;
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 60;
+      transition: left 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+    .sidebar.open { left: 0; }
+    .sidebar h3 { font-size: 14px; color: var(--muted); margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .new-chat-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .history-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid transparent;
+    }
+    .history-item:hover { border-color: var(--accent); }
+
+    /* Chat Area */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 14.5px;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-msg);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--ai-msg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg img.gen-img, .msg img.upload-preview {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+    }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    /* Inline Small Banner Ad (Below Thinking) */
+    .inline-banner-ad {
+      margin-top: 10px;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      text-align: center;
+      min-height: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 30-Second Full-Screen Ad Modal */
+    .ad-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .ad-modal-bg.open { display: flex; }
+    .ad-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+    .ad-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .ad-timer-badge {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+    .ad-close-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ad-close-btn:disabled {
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .ad-content-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .ad-open-link {
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .welcome { text-align: center; margin: auto 10px; color: var(--muted); }
+    .welcome h2 { color: var(--text); margin-bottom: 8px; font-size: 20px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Attachment Preview Bar */
+    #previewBar {
+      display: none;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    #previewBar.show { display: flex; }
+    #removeFileBtn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Plus Attachment Popover */
+    .attach-menu {
+      position: fixed;
+      bottom: 72px;
+      left: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      z-index: 40;
+    }
+    .attach-menu.open { display: grid; }
+    .attach-opt {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .attach-opt span { font-size: 20px; }
+
+    /* Bottom Input Bar */
+    .input-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 20;
+    }
+    .input-bar textarea {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 10px 14px;
+      font-size: 15px;
+      resize: none;
+      max-height: 110px;
+      outline: none;
+      line-height: 1.35;
+    }
+    .circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #plusBtn { background: var(--surface-2); color: var(--text); font-size: 22px; }
+    #micBtn { background: var(--surface-2); color: var(--text); }
+    #micBtn.listening { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+    #sendBtn { background: var(--accent); color: #fff; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    /* Settings Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .modal h3 { margin-bottom: 10px; }
+    .modal label { font-size: 13px; color: var(--muted); display: block; margin-top: 10px; }
+    .modal input, .modal select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .btn { padding: 9px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <button class="icon-btn" id="menuBtn" title="मेनू">☰</button>
+      <div class="title-wrap">
+        <span class="app-title">AI Study Checker</span>
+        <span class="mode-badge" id="modeBadge">मोड: जनरल चॅट</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="shareBtn" title="शेअर करा">📤</button>
+      <button class="icon-btn" id="dotsBtn" title="पर्याय">⋮</button>
+    </div>
+
+    <div class="dropdown" id="dotsMenu">
+      <button id="openSettingsBtn">🔑 API Key सेटिंग्ज</button>
+      <button id="toggleThemeBtn">🌓 डार्क / लाईट मोड</button>
+      <button id="clearChatBtn">🗑️ चॅट क्लिअर करा</button>
+    </div>
+  </header>
+
+  <!-- Sidebar (3 Lines) -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <button class="new-chat-btn" id="newChatBtn">+ नवीन चॅट</button>
+    <h3>चेकर मोड निवडा</h3>
+    <button class="mode-btn active" data-mode="general">🤖 जनरल AI चॅट</button>
+    <button class="mode-btn" data-mode="words">📖 शब्द / उच्चार / स्पेलिंग चेकर</button>
+    <button class="mode-btn" data-mode="paper">📝 पेपर / उत्तरपत्रिका चेकर</button>
+    <h3>जुन्या चॅट्स (History)</h3>
+    <div class="history-list" id="historyList"></div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main id="chat">
+    <div class="welcome" id="welcomeBox">
+      <h2>नमस्कार! मी तुमचा AI Study Assistant</h2>
+      <p>प्रश्न विचारा, शब्दांचे उच्चार/स्पेलिंग तपासा, पेपर अपलोड करा किंवा मोफत इमेज बनवा.</p>
+      <div class="quick-chips">
+        <button class="chip" data-prompt="खालील शब्दांचे स्पेलिंग, देवनागरी उच्चार आणि मराठी अर्थ द्या:&#10;possesion, cravin, convey, calm">📖 शब्द व उच्चार तपासा</button>
+        <button class="chip" data-prompt="मी १०वी बोर्डाचा पेपर/उत्तरपत्रिका देत आहे. चुका शोधा आणि किती मार्क मिळतील ते सांगा.">📝 पेपर चेक करा</button>
+        <button class="chip" data-prompt="इमेज बनवा: A neat diagram of solar system for school project">🎨 मोफत इमेज बनवा</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 30-Second Ad Overlay (Triggers on Send click) -->
+  <div class="ad-modal-bg" id="bigAdModal">
+    <div class="ad-modal">
+      <div class="ad-top-bar">
+        <span>📢 प्रायोजित जाहिरात</span>
+        <span class="ad-timer-badge" id="adCountdown">30s</span>
+        <button class="ad-close-btn" id="adCloseBtn" disabled>उत्तर पहा ✕</button>
+      </div>
+      <div class="ad-content-box" id="bigAdSlot">
+        <!-- येथे तुमचा Adsterra 300x250 बॅनर किंवा Smartlink कोड पेस्ट करा -->
+        <div><b>मोठी जाहिरात (30 सेकंद)</b></div>
+        <p>तुमचे उत्तर तयार होत आहे. ३० सेकंदांनंतर तुम्ही उत्तर पाहू शकाल.</p>
+        <a class="ad-open-link" id="bigAdLink" href="https://asiafilm.org/4/89bd13c3235ebefabe25efb4ad86cc13" target="_blank" rel="noopener noreferrer">जाहिरात उघडा (Sponsor)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selected File Preview Bar -->
+  <div id="previewBar">
+    <span id="previewText">फाईल निवडली</span>
+    <button id="removeFileBtn">काढा ✕</button>
+  </div>
+
+  <!-- Plus Attachment Menu -->
+  <div class="attach-menu" id="attachMenu">
+    <button class="attach-opt" id="optCamera"><span>📷</span>कॅमेरा</button>
+    <button class="attach-opt" id="optGallery"><span>🖼️</span>फोटो / गॅलरी</button>
+    <button class="attach-opt" id="optFile"><span>📄</span>PDF / फाईल</button>
+    <button class="attach-opt" id="optDrive"><span>☁️</span>Drive फाईल</button>
+  </div>
+
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+  <input type="file" id="galleryInput" accept="image/*" />
+  <input type="file" id="fileInput" accept=".pdf,.txt,.doc,.docx,.png,.jpg,.jpeg,application/pdf,image/*" />
+
+  <!-- Bottom Input Bar -->
+  <div class="input-bar">
+    <button class="circle-btn" id="plusBtn" title="जोडा">+</button>
+    <textarea id="promptInput" rows="1" placeholder="प्रश्न लिहा किंवा बोला..."></textarea>
+    <button class="circle-btn" id="micBtn" title="बोलून टाईप करा">🎤</button>
+    <button class="circle-btn" id="sendBtn" title="पाठवा">➤</button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <h3>AI सेटिंग्ज (फ्री API Key)</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.4;">
+        टेक्स्ट, फोटो आणि PDF पेपर तपासण्यासाठी Google AI Studio मधील फ्री <b>Gemini API Key</b> येथे सेव्ह करा. ही की फक्त तुमच्या मोबाईलमध्येच सुरक्षित राहते.
+      </p>
+      <label for="apiKeyInput">Gemini API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <label for="modelSelect">Gemini Model</label>
+      <select id="modelSelect">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (फास्ट व फ्री)</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+      </select>
+      <label for="voiceLangSelect">माईक भाषा</label>
+      <select id="voiceLangSelect">
+        <option value="mr-IN">मराठी (mr-IN)</option>
+        <option value="hi-IN">हिंदी (hi-IN)</option>
+        <option value="en-IN">इंग्रजी (en-IN)</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="closeSettingsBtn">बंद करा</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'general';
+    let currentAttachment = null;
+    let chats = JSON.parse(localStorage.getItem('ai_study_chats') || '[]');
+    let activeChatId = null;
+    let recognition = null;
+    let isListening = false;
+    let adTimerInterval = null;
+
+    const SYSTEM_PROMPTS = {
+      general: "You are a helpful, accurate AI study assistant for Maharashtra State Board (SSC) and NEET students. Reply clearly in Marathi or the user's language.",
+      words: "You are an expert English-to-Marathi vocabulary & spelling checker. When the user provides words or a photo of words, always fix spelling errors, add accurate Devanagari pronunciation (उच्चार), and Marathi meaning (अर्थ) in a clean readable format. Highlight any missing items.",
+      paper: "You are an experienced 10th Board (Maharashtra SSC) and NEET exam evaluator. Carefully check the user's question paper/answers (text, image, or PDF). Point out mistakes, list missing points or formulas, give model corrections, and estimate marks out of total."
+    };
+
+    const MODE_LABELS = {
+      general: "मोड: जनरल चॅट",
+      words: "मोड: शब्द / उच्चार / स्पेलिंग",
+      paper: "मोड: पेपर / उत्तरपत्रिका चेकर"
+    };
+
+    const chatEl = document.getElementById('chat');
+    const welcomeBox = document.getElementById('welcomeBox');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const plusBtn = document.getElementById('plusBtn');
+    const attachMenu = document.getElementById('attachMenu');
+    const micBtn = document.getElementById('micBtn');
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const dotsBtn = document.getElementById('dotsBtn');
+    const dotsMenu = document.getElementById('dotsMenu');
+    const shareBtn = document.getElementById('shareBtn');
+    const previewBar = document.getElementById('previewBar');
+    const previewText = document.getElementById('previewText');
+    const removeFileBtn = document.getElementById('removeFileBtn');
+    const modeBadge = document.getElementById('modeBadge');
+    const historyList = document.getElementById('historyList');
+    const settingsModal = document.getElementById('settingsModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const voiceLangSelect = document.getElementById('voiceLangSelect');
+
+    // Big Ad Modal elements
+    const bigAdModal = document.getElementById('bigAdModal');
+    const adCountdown = document.getElementById('adCountdown');
+    const a

@@ -10,66 +10,97 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
         body {
             background-color: #f0f2f5;
             color: #1c1e21;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
+            padding-top: 56px;    /* हेडरसाठी जागा */
+            padding-bottom: 85px; /* खालच्या बारसाठी जागा */
         }
-        /* हेडर */
+
+        /* वरचा फिक्स हेडर */
         header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
             background-color: #1a73e8;
             color: white;
-            padding: 14px 16px;
             display: flex;
             justify-content: center;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 1000;
         }
         header h1 {
-            font-size: 1.2rem;
+            font-size: 18px;
             font-weight: 600;
         }
 
-        /* मुख्य चॅट / रिझल्ट एरिया */
+        /* मुख्य स्क्रीन */
         #mainContent {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-            padding-bottom: 20px;
+            padding: 14px;
+            max-width: 600px;
+            margin: 0 auto;
         }
         .welcome-card {
             background: white;
-            padding: 20px;
+            padding: 18px;
             border-radius: 12px;
             text-align: center;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            margin-bottom: 14px;
         }
-        .welcome-card h2 { font-size: 1.1rem; color: #1a73e8; margin-bottom: 8px; }
-        .welcome-card p { font-size: 0.9rem; color: #555; line-height: 1.5; }
+        .welcome-card h2 {
+            font-size: 17px;
+            color: #1a73e8;
+            margin-bottom: 8px;
+        }
+        .welcome-card p {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+        }
 
-        /* रिझल्ट बॉक्स */
+        /* लोडिंग मेसेज */
+        .loading {
+            text-align: center;
+            padding: 18px;
+            background: #e8f0fe;
+            color: #1a73e8;
+            font-weight: bold;
+            font-size: 15px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        /* रिझल्ट कार्ड */
         .result-card {
             background: white;
             padding: 16px;
             border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 14px;
             line-height: 1.6;
-            font-size: 0.95rem;
+            font-size: 15px;
             white-space: pre-wrap;
+            word-wrap: break-word;
         }
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #1a73e8;
-            font-weight: bold;
-            display: none;
+
+        /* खालचा फिक्स बार कंटेनर */
+        .bottom-wrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #d0d7de;
+            z-index: 1000;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
         }
 
         /* निवडलेल्या फोटोचा प्रिव्ह्यू */
@@ -78,120 +109,127 @@
             gap: 10px;
             overflow-x: auto;
             padding: 8px 12px;
-            background: #e9ecef;
-            border-top: 1px solid #ddd;
-            min-height: 0;
+            background: #f6f8fa;
+            border-bottom: 1px solid #e1e4e8;
         }
-        #previewContainer:empty { display: none; }
+        #previewContainer:empty {
+            display: none;
+        }
         .img-wrapper {
             position: relative;
             flex-shrink: 0;
         }
         .img-wrapper img {
-            width: 65px;
-            height: 65px;
+            width: 60px;
+            height: 60px;
             object-fit: cover;
             border-radius: 8px;
-            border: 2px solid white;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            border: 2px solid #1a73e8;
         }
         .remove-img {
             position: absolute;
-            top: -5px;
-            right: -5px;
+            top: -6px;
+            right: -6px;
             background: #e53935;
             color: white;
             border: none;
             border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 12px;
-            line-height: 20px;
+            width: 22px;
+            height: 22px;
+            font-size: 14px;
+            line-height: 22px;
             text-align: center;
             cursor: pointer;
             font-weight: bold;
         }
 
-        /* खालचा बार (Plus, Input, Send) */
+        /* खालची बटणे */
         .bottom-bar {
-            background: white;
-            padding: 10px 12px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            border-top: 1px solid #ddd;
+            gap: 8px;
+            padding: 10px 12px;
+            max-width: 600px;
+            margin: 0 auto;
             position: relative;
         }
         .plus-btn {
-            background: #e4e6eb;
-            color: #1c1e21;
-            border: none;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            font-size: 26px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .plus-btn:active { background: #d8dadf; }
-
-        #noteInput {
-            flex: 1;
-            padding: 11px 14px;
-            border: 1px solid #ccc;
-            border-radius: 22px;
-            font-size: 0.95rem;
-            outline: none;
-        }
-        .send-btn {
             background: #1a73e8;
             color: white;
             border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            font-size: 28px;
+            line-height: 46px;
+            text-align: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+        #noteInput {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1px solid #ccc;
+            border-radius: 24px;
+            font-size: 15px;
+            outline: none;
+        }
+        .send-btn {
+            background: #188038;
+            color: white;
+            border: none;
             padding: 0 18px;
-            height: 44px;
-            border-radius: 22px;
-            font-size: 0.95rem;
+            height: 46px;
+            border-radius: 24px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             flex-shrink: 0;
         }
-        .send-btn:active { background: #1557b0; }
-        .send-btn:disabled { background: #9bbcf0; cursor: not-allowed; }
+        .send-btn:disabled {
+            background: #9e9e9e;
+        }
 
         /* Plus मेनू (कॅमेरा / गॅलरी) */
         #uploadMenu {
             display: none;
-            position: absolute;
-            bottom: 65px;
+            position: fixed;
+            bottom: 72px;
             left: 12px;
             background: white;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.25);
             overflow: hidden;
-            z-index: 50;
-            width: 210px;
+            z-index: 1100;
+            width: 230px;
+            border: 1px solid #e0e0e0;
         }
         .menu-item {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 14px 16px;
-            font-size: 0.95rem;
+            padding: 15px 16px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1c1e21;
             cursor: pointer;
+            border: none;
             border-bottom: 1px solid #eee;
             background: white;
             width: 100%;
-            border-left: none; border-right: none; border-top: none;
             text-align: left;
         }
-        .menu-item:last-child { border-bottom: none; }
-        .menu-item:active { background: #f0f2f5; }
-
-        /* लपवलेले फाईल इनपुट */
-        input[type="file"] { display: none; }
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        .menu-item:active {
+            background: #e8f0fe;
+        }
+        input[type="file"] {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -200,14 +238,13 @@
         <h1>📝 AI पेपर चेकर</h1>
     </header>
 
-    <!-- मुख्य स्क्रीन -->
     <div id="mainContent">
         <div class="welcome-card">
             <h2>पेपर कसा चेक करायचा?</h2>
             <p>
-                १. खालच्या <b>+</b> बटनावर दाबून प्रश्नपत्रिका आणि सोडवलेल्या उत्तरपत्रिकेचे फोटो जोडा.<br>
+                १. खालच्या निळ्या <b>+</b> बटनावर दाबून प्रश्नपत्रिका आणि सोडवलेल्या उत्तरपत्रिकेचे फोटो जोडा.<br>
                 २. हवे असल्यास एकूण मार्क किंवा काही टीप खाली टाईप करा.<br>
-                ३. <b>Send</b> बटन दाबा — लगेच तुमचा पेपर चेक होईल!
+                ३. हिरव्या <b>Send</b> बटनावर दाबा — लगेच तुमचा पेपर चेक होईल!
             </p>
         </div>
 
@@ -218,37 +255,35 @@
         <div id="resultsArea"></div>
     </div>
 
-    <!-- निवडलेल्या फोटोचा प्रिव्ह्यू -->
-    <div id="previewContainer"></div>
-
-    <!-- लपवलेले कॅमेरा आणि गॅलरी इनपुट्स -->
+    <!-- कॅमेरा आणि गॅलरी इनपुट -->
     <input type="file" id="cameraInput" accept="image/*" capture="environment">
     <input type="file" id="galleryInput" accept="image/*" multiple>
 
-    <!-- खालचा बार -->
-    <div class="bottom-bar">
-        <div id="uploadMenu">
-            <button class="menu-item" onclick="triggerCamera()">📷 कॅमेऱ्याने फोटो काढा</button>
-            <button class="menu-item" onclick="triggerGallery()">🖼️ गॅलरीतून निवडा</button>
-        </div>
+    <!-- Plus मेनू -->
+    <div id="uploadMenu">
+        <button type="button" class="menu-item" onclick="triggerCamera()">📷 कॅमेऱ्याने फोटो काढा</button>
+        <button type="button" class="menu-item" onclick="triggerGallery()">🖼️ गॅलरीतून निवडा</button>
+    </div>
 
-        <button class="plus-btn" id="plusBtn" onclick="toggleMenu()">+</button>
-        <input type="text" id="noteInput" placeholder="काही टीप (उदा. एकूण ४० गुण)...">
-        <button class="send-btn" id="sendBtn" onclick="checkPaper()">Send</button>
+    <!-- खालचा फिक्स बार -->
+    <div class="bottom-wrapper">
+        <div id="previewContainer"></div>
+        <div class="bottom-bar">
+            <button type="button" class="plus-btn" id="plusBtn" onclick="toggleMenu()">+</button>
+            <input type="text" id="noteInput" placeholder="टीप (उदा. एकूण ४० गुण)...">
+            <button type="button" class="send-btn" id="sendBtn" onclick="checkPaper()">Send</button>
+        </div>
     </div>
 
     <script>
-        // 👇 इथे " " च्या मध्ये तुमची Gemini API Key पेस्ट करा
         const GEMINI_API_KEY = "AQ.Ab8RN6JQHWZ3xsNsQQCoA12OoJtdSe2dezim5RkwHqtt4rZweg";
-        let selectedImages = []; // { mimeType, data (base64), previewUrl }
+        let selectedImages = [];
 
-        // Plus मेनू उघडणे/बंद करणे
         function toggleMenu() {
             const menu = document.getElementById("uploadMenu");
             menu.style.display = (menu.style.display === "block") ? "none" : "block";
         }
 
-        // स्क्रीनवर इतरत्र क्लिक केल्यास मेनू बंद करा
         document.addEventListener("click", function(e) {
             const menu = document.getElementById("uploadMenu");
             const plusBtn = document.getElementById("plusBtn");
@@ -267,7 +302,6 @@
             document.getElementById("galleryInput").click();
         }
 
-        // फाईल निवडल्यावर प्रोसेस करणे
         document.getElementById("cameraInput").addEventListener("change", handleFiles);
         document.getElementById("galleryInput").addEventListener("change", handleFiles);
 
@@ -291,7 +325,6 @@
             event.target.value = "";
         }
 
-        // फोटो प्रिव्ह्यू दाखवणे
         function renderPreviews() {
             const container = document.getElementById("previewContainer");
             container.innerHTML = "";
@@ -300,7 +333,7 @@
                 wrapper.className = "img-wrapper";
                 wrapper.innerHTML = `
                     <img src="${img.previewUrl}" alt="paper">
-                    <button class="remove-img" onclick="removeImage(${index})">×</button>
+                    <button type="button" class="remove-img" onclick="removeImage(${index})">×</button>
                 `;
                 container.appendChild(wrapper);
             });
@@ -311,15 +344,9 @@
             renderPreviews();
         }
 
-        // पेपर चेक करण्यासाठी Gemini API ला कॉल करणे
         async function checkPaper() {
-            if (!GEMINI_API_KEY || GEMINI_API_KEY === "इथे_तुमची_API_KEY_टाका") {
-                alert("कोडमध्ये तुमची Gemini API Key टाकलेली नाही!");
-                return;
-            }
-
             if (selectedImages.length === 0) {
-                alert("कृपया '+' बटनावरून प्रश्नपत्रिका आणि उत्तरपत्रिकेचे किमान एक तरी फोटो निवडा.");
+                alert("कृपया निळ्या '+' बटनावरून प्रश्नपत्रिका आणि उत्तरपत्रिकेचे फोटो निवडा.");
                 return;
             }
 
@@ -330,6 +357,7 @@
 
             sendBtn.disabled = true;
             loading.style.display = "block";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
 
             let promptText = `तुम्ही एक अनुभवी शिक्षक आणि पेपर तपासणीस आहात. दिलेले फोटो प्रश्नपत्रिका आणि विद्यार्थ्याने सोडवलेली उत्तरपत्रिका यांचे आहेत.
 कृपया या पेपरची बारकाईने तपासणी करा आणि खालील स्वरूपात निकाल द्या:

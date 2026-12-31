@@ -74,7 +74,6 @@
             font-weight: 600;
             margin-bottom: 10px;
         }
-        /* बटन आता थेट लिंक (<a>) आहे, त्यामुळे पॉपअप ब्लॉक होणार नाही */
         .watch-ad-btn {
             display: block;
             background: #e65100;
@@ -94,7 +93,7 @@
             box-shadow: none;
         }
 
-        /* मुख्य स्क्रीनवरील बॅनर स्लॉट */
+        /* छोटी बैनर ऐड */
         .inline-banner-slot {
             width: 100%;
             min-height: 55px;
@@ -131,59 +130,24 @@
             word-wrap: break-word;
         }
 
-        /* ३० सेकंद ॲड पॉपअप */
-        #adModal {
+        /* क्रेडिट मिलने का छोटा टोस्ट मैसेज */
+        #creditToast {
             display: none;
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.92);
-            z-index: 2000;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: white;
-            text-align: center;
-        }
-        .ad-box {
-            background: #222;
-            border: 2px solid #ffb74d;
-            border-radius: 14px;
-            padding: 22px;
-            width: 100%;
-            max-width: 360px;
-        }
-        .ad-timer {
-            font-size: 46px;
-            font-weight: bold;
-            color: #ffeb3b;
-            margin: 12px 0;
-        }
-        .ad-open-link {
-            display: inline-block;
-            background: #1a73e8;
-            color: white;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            margin: 10px 0;
-        }
-        .ad-close-btn {
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
             background: #188038;
             color: white;
-            border: none;
-            padding: 12px 24px;
+            padding: 10px 18px;
             border-radius: 24px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
-            margin-top: 12px;
-            cursor: pointer;
-            display: none;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         }
 
-        /* खालचा फिक्स बार */
+        /* नीचे का फिक्स बार */
         .bottom-wrapper {
             position: fixed;
             bottom: 0; left: 0; right: 0;
@@ -305,16 +269,18 @@
         <div class="credit-badge" id="creditBadge">क्रेडिट: 0/3</div>
     </header>
 
+    <div id="creditToast">✅ +1 क्रेडिट मिळाला!</div>
+
     <div id="mainContent">
         <div class="welcome-card">
             <h2>पेपर कसा चेक करायचा?</h2>
             <p>
-                १. १० फोटो अपलोड करून पेपर चेक करण्यासाठी आधी <b>३ ॲड्स (३ क्रेडिट्स)</b> बघा.<br>
+                १. १० फोटो अपलोड करण्यासाठी ३ वेळा <b>Watch Ad</b> वर क्लिक करा आणि ॲड पाहून परत या.<br>
                 २. खालच्या निळ्या <b>+</b> बटनावरून फोटो जोडा आणि <b>Send</b> दाबा.
             </p>
         </div>
 
-        <!-- Watch Ad & Unlock बटन (आता थेट <a> लिंक आहे) -->
+        <!-- Watch Ad & Unlock बटन (डायरेक्ट लिंक, नो टाइमर) -->
         <div class="ad-unlock-card">
             <p id="adStatusText">🔒 १० फोटो अपलोड करण्यासाठी ३ क्रेडिट्स (३ ॲड्स) आवश्यक आहेत</p>
             <a href="https://asiafilm.org/4/89bd13c3235ebefabe25efb4ad86cc13"
@@ -322,12 +288,12 @@
                rel="noopener noreferrer"
                class="watch-ad-btn"
                id="watchAdBtn"
-               onclick="startAdTimer()">
+               onclick="markAdOpened()">
                 🎬 Watch Ad & Unlock (0/3 क्रेडिट्स)
             </a>
         </div>
 
-        <!-- छोटी बॅनर ॲड (320x50) - मुख्य स्क्रीनवर -->
+        <!-- छोटी बैनर ऐड (320x50) -->
         <div class="inline-banner-slot" id="bannerAdSlot">
             <script type="text/javascript">
                 atOptions = {
@@ -346,23 +312,6 @@
         </div>
 
         <div id="resultsArea"></div>
-    </div>
-
-    <!-- ३० सेकंद ॲड पॉपअप -->
-    <div id="adModal">
-        <div class="ad-box">
-            <h3 style="color:#ffb74d; margin-bottom:6px;">स्पॉन्सर्ड ॲड सुरू आहे...</h3>
-            <p style="font-size:13px; color:#ccc;">१ क्रेडिट मिळवण्यासाठी ३० सेकंद थांबा</p>
-            <div class="ad-timer" id="adTimerText">30</div>
-            <a href="https://asiafilm.org/4/89bd13c3235ebefabe25efb4ad86cc13"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="ad-open-link">👉 ॲड पुन्हा उघडा (Open Ad)</a>
-            <br>
-            <button type="button" class="ad-close-btn" id="adCloseBtn" onclick="claimCreditAndClose()">
-                ✅ १ क्रेडिट मिळवा आणि बंद करा
-            </button>
-        </div>
     </div>
 
     <!-- कॅमेरा आणि गॅलरी इनपुट -->
@@ -387,13 +336,11 @@
 
     <script>
         const GEMINI_API_KEY = "AQ.Ab8RN6JQHWZ3xsNsQQCoA12OoJtdSe2dezim5RkwHqtt4rZweg";
-        const AD_DIRECT_LINK = "https://asiafilm.org/4/89bd13c3235ebefabe25efb4ad86cc13";
+        const REQUIRED_CREDITS = 3;
+        const MAX_PHOTOS = 10;
 
         let selectedImages = [];
         let adCredits = parseInt(localStorage.getItem("paper_checker_credits") || "0", 10);
-        let adTimerInterval = null;
-        const REQUIRED_CREDITS = 3;
-        const MAX_PHOTOS = 10;
 
         updateCreditUI();
 
@@ -417,36 +364,40 @@
             }
         }
 
-        function startAdTimer() {
+        // ॲड लिंकवर क्लिक करताच नोंद ठेवा
+        function markAdOpened() {
             if (adCredits >= REQUIRED_CREDITS) return;
-
-            const modal = document.getElementById("adModal");
-            const timerText = document.getElementById("adTimerText");
-            const closeBtn = document.getElementById("adCloseBtn");
-
-            modal.style.display = "flex";
-            closeBtn.style.display = "none";
-            let timeLeft = 30;
-            timerText.textContent = timeLeft;
-
-            if (adTimerInterval) clearInterval(adTimerInterval);
-            adTimerInterval = setInterval(() => {
-                timeLeft--;
-                timerText.textContent = timeLeft;
-                if (timeLeft <= 0) {
-                    clearInterval(adTimerInterval);
-                    timerText.textContent = "पूर्ण!";
-                    closeBtn.style.display = "inline-block";
-                }
-            }, 1000);
+            localStorage.setItem("pending_ad_credit", "true");
         }
 
-        function claimCreditAndClose() {
-            adCredits++;
-            localStorage.setItem("paper_checker_credits", adCredits.toString());
-            document.getElementById("adModal").style.display = "none";
-            updateCreditUI();
+        // युझर ॲड पाहून या पेजवर परत आला की लगेच १ क्रेडिट द्या
+        function giveCreditOnReturn() {
+            const isPending = localStorage.getItem("pending_ad_credit") === "true";
+            if (isPending && adCredits < REQUIRED_CREDITS) {
+                localStorage.removeItem("pending_ad_credit");
+                adCredits++;
+                localStorage.setItem("paper_checker_credits", adCredits.toString());
+                updateCreditUI();
+                showToast(`✅ +1 क्रेडिट मिळाला! (${adCredits}/${REQUIRED_CREDITS})`);
+            }
         }
+
+        function showToast(msg) {
+            const toast = document.getElementById("creditToast");
+            toast.textContent = msg;
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 2500);
+        }
+
+        document.addEventListener("visibilitychange", function() {
+            if (document.visibilityState === "visible") {
+                giveCreditOnReturn();
+            }
+        });
+
+        window.addEventListener("focus", function() {
+            giveCreditOnReturn();
+        });
 
         function toggleMenu() {
             if (adCredits < REQUIRED_CREDITS) {
@@ -567,4 +518,41 @@
             try {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
                 const response = await fetch(url, {
-              
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: parts }]
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error.message || "API त्रुटी आली आहे.");
+                }
+
+                const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "माफ करा, उत्तर तयार करता आले नाही.";
+
+                const card = document.createElement("div");
+                card.className = "result-card";
+                card.textContent = aiText;
+                resultsArea.prepend(card);
+
+                adCredits = 0;
+                localStorage.setItem("paper_checker_credits", "0");
+                updateCreditUI();
+
+                selectedImages = [];
+                renderPreviews();
+                document.getElementById("noteInput").value = "";
+
+            } catch (err) {
+                alert("त्रुटी: " + err.message);
+            } finally {
+                sendBtn.disabled = false;
+                loading.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,455 +1,394 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="mr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Student AI - Check Your Paper</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f4f6f8; color: #1f2937; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI पेपर चेकर</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* हेडर */
+        header {
+            background-color: #1a73e8;
+            color: white;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+        header h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
 
-    /* सबसे ऊपर का छोटा बैनर ऐड (3-लाइन के ऊपर) */
-    .top-banner-ad {
-      width: 100%; min-height: 50px; max-height: 60px;
-      background: #e5e7eb; display: flex; align-items: center; justify-content: center;
-      font-size: 12px; color: #4b5563; border-bottom: 1px solid #d1d5db; z-index: 20;
-    }
+        /* मुख्य चॅट / रिझल्ट एरिया */
+        #mainContent {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 20px;
+        }
+        .welcome-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+        }
+        .welcome-card h2 { font-size: 1.1rem; color: #1a73e8; margin-bottom: 8px; }
+        .welcome-card p { font-size: 0.9rem; color: #555; line-height: 1.5; }
 
-    /* हेडर (3-लाइन मेनू) */
-    header {
-      height: 52px; background: #ffffff; display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px; border-bottom: 1px solid #e5e7eb; z-index: 20;
-    }
-    .menu-btn {
-      background: none; border: none; font-size: 26px; cursor: pointer; color: #111827; padding: 4px 8px;
-    }
-    .app-title { font-weight: 700; font-size: 18px; color: #0f172a; }
-    .new-chat-btn {
-      background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px;
-      padding: 6px 10px; font-size: 13px; cursor: pointer; font-weight: 600;
-    }
+        /* रिझल्ट बॉक्स */
+        .result-card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #1a73e8;
+            font-weight: bold;
+            display: none;
+        }
 
-    /* साइडबार हिस्ट्री मेनू */
-    .sidebar-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; z-index: 40;
-    }
-    .sidebar {
-      position: fixed; top: 0; left: -280px; width: 270px; height: 100%;
-      background: #ffffff; z-index: 50; transition: left 0.25s ease;
-      display: flex; flex-direction: column; box-shadow: 2px 0 12px rgba(0,0,0,0.15);
-    }
-    .sidebar.open { left: 0; }
-    .sidebar-header {
-      padding: 16px; border-bottom: 1px solid #e5e7eb; display: flex;
-      justify-content: space-between; align-items: center; font-weight: 700;
-    }
-    .history-list { flex: 1; overflow-y: auto; padding: 10px; }
-    .history-item {
-      padding: 10px; margin-bottom: 8px; background: #f9fafb; border: 1px solid #e5e7eb;
-      border-radius: 8px; font-size: 13px; cursor: pointer;
-    }
-    .history-item:hover { background: #ecfdf5; border-color: #10b981; }
-    .api-box {
-      padding: 12px; border-top: 1px solid #e5e7eb; background: #f9fafb;
-    }
-    .api-box input {
-      width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; margin-top: 6px; font-size: 12px;
-    }
-    .api-box button {
-      width: 100%; margin-top: 6px; padding: 8px; background: #10b981; color: #fff;
-      border: none; border-radius: 6px; font-weight: 600; cursor: pointer;
-    }
+        /* निवडलेल्या फोटोचा प्रिव्ह्यू */
+        #previewContainer {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px 12px;
+            background: #e9ecef;
+            border-top: 1px solid #ddd;
+            min-height: 0;
+        }
+        #previewContainer:empty { display: none; }
+        .img-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .img-wrapper img {
+            width: 65px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .remove-img {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e53935;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
 
-    /* मुख्य चैट / रिज़ल्ट एरिया */
-    main {
-      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .welcome-card {
-      text-align: center; padding: 24px 16px; background: #fff; border-radius: 14px;
-      border: 1px solid #e5e7eb; margin: auto 0;
-    }
-    .welcome-card h2 { font-size: 20px; margin-bottom: 8px; color: #065f46; }
-    .welcome-card p { font-size: 14px; color: #6b7280; }
+        /* खालचा बार (Plus, Input, Send) */
+        .bottom-bar {
+            background: white;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #ddd;
+            position: relative;
+        }
+        .plus-btn {
+            background: #e4e6eb;
+            color: #1c1e21;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .plus-btn:active { background: #d8dadf; }
 
-    .msg {
-      max-width: 90%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap;
-    }
-    .msg.user { background: #059669; color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
-    .msg.ai { background: #fff; color: #111827; align-self: flex-start; border: 1px solid #e5e7eb; border-bottom-left-radius: 2px; }
-    .msg img { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 6px; display: block; }
+        #noteInput {
+            flex: 1;
+            padding: 11px 14px;
+            border: 1px solid #ccc;
+            border-radius: 22px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .send-btn {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 0 18px;
+            height: 44px;
+            border-radius: 22px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .send-btn:active { background: #1557b0; }
+        .send-btn:disabled { background: #9bbcf0; cursor: not-allowed; }
 
-    /* चुनी हुई फोटो का प्रीव्यू */
-    .preview-bar {
-      display: none; padding: 8px 12px; background: #ecfdf5; border-top: 1px solid #a7f3d0;
-      align-items: center; gap: 10px;
-    }
-    .preview-bar img { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; border: 1px solid #10b981; }
-    .preview-bar span { flex: 1; font-size: 13px; color: #065f46; font-weight: 600; }
-    .remove-img { background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; }
+        /* Plus मेनू (कॅमेरा / गॅलरी) */
+        #uploadMenu {
+            display: none;
+            position: absolute;
+            bottom: 65px;
+            left: 12px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+            z-index: 50;
+            width: 210px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            background: white;
+            width: 100%;
+            border-left: none; border-right: none; border-top: none;
+            text-align: left;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:active { background: #f0f2f5; }
 
-    /* नीचे का कंट्रोल एरिया */
-    .bottom-area {
-      background: #ffffff; border-top: 1px solid #e5e7eb; padding: 10px 12px 14px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-
-    /* बड़ा लंबा ग्रीन बटन: CHECK YOUR PAPER */
-    .big-green-btn {
-      width: 100%; padding: 14px; background: #16a34a; color: #ffffff;
-      border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
-      letter-spacing: 0.4px; cursor: pointer; box-shadow: 0 3px 8px rgba(22, 163, 74, 0.3);
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .big-green-btn:active { transform: scale(0.98); background: #15803d; }
-
-    /* इनपुट रो: + बटन | टेक्स्ट बॉक्स | माइक | सेंड */
-    .input-row { display: flex; align-items: center; gap: 8px; }
-    .icon-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: 1px solid #d1d5db;
-      background: #f9fafb; font-size: 18px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .icon-btn.recording { background: #fee2e2; border-color: #ef4444; color: #dc2626; animation: pulse 1s infinite; }
-    .send-btn { background: #059669; color: #fff; border: none; font-size: 18px; }
-    #textInput {
-      flex: 1; height: 42px; border: 1px solid #d1d5db; border-radius: 21px;
-      padding: 0 14px; font-size: 14px; outline: none;
-    }
-    #textInput:focus { border-color: #10b981; }
-
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-
-    /* फोटो/फाइल ऑप्शन मोडल (गैलरी / कैमरा / ड्राइव) */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none;
-      align-items: flex-end; justify-content: center; z-index: 60;
-    }
-    .modal-sheet {
-      width: 100%; max-width: 480px; background: #fff; border-radius: 18px 18px 0 0;
-      padding: 18px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .modal-sheet h3 { font-size: 16px; text-align: center; margin-bottom: 4px; }
-    .sheet-btn {
-      padding: 13px; border-radius: 10px; border: 1px solid #e5e7eb; background: #f9fafb;
-      font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
-    }
-    .sheet-btn.cancel { background: #fee2e2; color: #b91c1c; border-color: #fecaca; justify-content: center; }
-
-    /* 30-सेकंड ऐड ओवरले */
-    .ad-overlay {
-      position: fixed; inset: 0; background: #111827; color: #fff; z-index: 100;
-      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
-    }
-    .ad-box {
-      width: 100%; max-width: 360px; min-height: 260px; background: #1f2937;
-      border-radius: 12px; display: flex; align-items: center; justify-content: center;
-      margin: 16px 0; border: 1px dashed #6b7280; padding: 12px;
-    }
-    .ad-timer { font-size: 15px; font-weight: 700; color: #fbbf24; }
-    .skip-ad-btn {
-      margin-top: 12px; padding: 10px 22px; background: #10b981; color: #fff;
-      border: none; border-radius: 8px; font-weight: 700; cursor: pointer; display: none;
-    }
-  </style>
+        /* लपवलेले फाईल इनपुट */
+        input[type="file"] { display: none; }
+    </style>
 </head>
 <body>
 
-  <!-- 1. सबसे ऊपर छोटा बैनर ऐड -->
-  <div class="top-banner-ad" id="topBannerAd">
-    <!-- यहाँ अपना ADSTERRA छोटा BANNER AD कोड पेस्ट करें -->
-    <span>Advertisement (Banner Ad Space)</span>
-  </div>
+    <header>
+        <h1>📝 AI पेपर चेकर</h1>
+    </header>
 
-  <!-- 2. हेडर और 3-लाइन हिस्ट्री बटन -->
-  <header>
-    <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="History Menu">☰</button>
-    <div class="app-title">Student AI</div>
-    <button class="new-chat-btn" onclick="startNewCheck()">+ नया</button>
-  </header>
+    <!-- मुख्य स्क्रीन -->
+    <div id="mainContent">
+        <div class="welcome-card">
+            <h2>पेपर कसा चेक करायचा?</h2>
+            <p>
+                १. खालच्या <b>+</b> बटनावर दाबून प्रश्नपत्रिका आणि सोडवलेल्या उत्तरपत्रिकेचे फोटो जोडा.<br>
+                २. हवे असल्यास एकूण मार्क किंवा काही टीप खाली टाईप करा.<br>
+                ३. <b>Send</b> बटन दाबा — लगेच तुमचा पेपर चेक होईल!
+            </p>
+        </div>
 
-  <!-- 3. साइडबार (हिस्ट्री + फ्री API Key सेटिंग) -->
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <span>📜 चेक किए गए पेपर (History)</span>
-      <button onclick="toggleSidebar(false)" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
+        <div id="loadingIndicator" class="loading">
+            ⏳ पेपर तपासला जात आहे, कृपया थांबा...
+        </div>
+
+        <div id="resultsArea"></div>
     </div>
-    <div class="history-list" id="historyList"></div>
-    <div class="api-box">
-      <label style="font-size:12px;font-weight:700;">Free Gemini API Key:</label>
-      <input type="password" id="apiKeyInput" placeholder="API Key यहाँ पेस्ट करें" />
-      <button onclick="saveApiKey()">Key सेव करें</button>
+
+    <!-- निवडलेल्या फोटोचा प्रिव्ह्यू -->
+    <div id="previewContainer"></div>
+
+    <!-- लपवलेले कॅमेरा आणि गॅलरी इनपुट्स -->
+    <input type="file" id="cameraInput" accept="image/*" capture="environment">
+    <input type="file" id="galleryInput" accept="image/*" multiple>
+
+    <!-- खालचा बार -->
+    <div class="bottom-bar">
+        <div id="uploadMenu">
+            <button class="menu-item" onclick="triggerCamera()">📷 कॅमेऱ्याने फोटो काढा</button>
+            <button class="menu-item" onclick="triggerGallery()">🖼️ गॅलरीतून निवडा</button>
+        </div>
+
+        <button class="plus-btn" id="plusBtn" onclick="toggleMenu()">+</button>
+        <input type="text" id="noteInput" placeholder="काही टीप (उदा. एकूण ४० गुण)...">
+        <button class="send-btn" id="sendBtn" onclick="checkPaper()">Send</button>
     </div>
-  </aside>
 
-  <!-- 4. मुख्य स्क्रीन -->
-  <main id="chatArea">
-    <div class="welcome-card" id="welcomeCard">
-      <h2>Check Your Paper AI</h2>
-      <p>नीचे <b>"Check Your Paper"</b> ग्रीन बटन दबाएँ, अपने पेपर की फोटो गैलरी या कैमरे से अपलोड करें और तुरंत मार्क्स व गलतियाँ जानें। (लॉग इन की ज़रूरत नहीं)</p>
-    </div>
-  </main>
+    <script>
+        // 👇 इथे " " च्या मध्ये तुमची Gemini API Key पेस्ट करा
+        const GEMINI_API_KEY = "इथे_तुमची_API_KEY_टाका";
 
-  <!-- चुनी हुई फोटो प्रीव्यू -->
-  <div class="preview-bar" id="previewBar">
-    <img id="previewImg" src="" alt="Preview" />
-    <span id="previewName">पेपर फोटो तैयार है</span>
-    <button class="remove-img" onclick="clearSelectedImage()">✕</button>
-  </div>
+        let selectedImages = []; // { mimeType, data (base64), previewUrl }
 
-  <!-- 5. नीचे का कंट्रोल पैनल -->
-  <div class="bottom-area">
-    <!-- बड़ा लंबा ग्रीन बटन -->
-    <button class="big-green-btn" onclick="openUploadSheet(false)">
-      ✅ Check Your Paper
-    </button>
-
-    <!-- + | इनपुट | माइक | सेंड -->
-    <div class="input-row">
-      <button class="icon-btn" onclick="openUploadSheet(true)" title="Add File/Photo">＋</button>
-      <input type="text" id="textInput" placeholder="बोलें या पेपर के बारे में लिखें..." />
-      <button class="icon-btn" id="micBtn" onclick="toggleVoice()" title="Speak">🎤</button>
-      <button class="icon-btn send-btn" onclick="handleSendClick()" title="Send">➤</button>
-    </div>
-  </div>
-
-  <!-- छिपे हुए फाइल इनपुट्स -->
-  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)" />
-  <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleFile(event)" />
-  <input type="file" id="driveFileInput" accept="image/*,.pdf" style="display:none" onchange="handleFile(event)" />
-
-  <!-- गैलरी / कैमरा / ड्राइव चुनने का पॉपअप -->
-  <div class="modal-bg" id="uploadModal" onclick="closeUploadSheet(event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
-      <h3>पेपर अपलोड करें</h3>
-      <button class="sheet-btn" onclick="pickCamera()">📷 कैमरे से फोटो खींचें</button>
-      <button class="sheet-btn" onclick="pickGallery()">🖼️ गैलरी से फोटो चुनें</button>
-      <button class="sheet-btn" id="driveOptionBtn" onclick="pickDriveFile()">📁 फाइल / Google Drive से चुनें</button>
-      <button class="sheet-btn cancel" onclick="closeUploadSheet()">रद्द करें</button>
-    </div>
-  </div>
-
-  <!-- 30-सेकंड ऐड ओवरले (Send दबाने पर) -->
-  <div class="ad-overlay" id="adOverlay">
-    <div class="ad-timer" id="adTimerText">पेपर चेक हो रहा है... ऐड समाप्त होने में 30 सेकंड</div>
-    <div class="ad-box" id="interstitialAdSlot">
-      <!-- यहाँ अपना 30-सेकंड ADSTERRA / VIDEO / BANNER AD कोड पेस्ट करें -->
-      <div>
-        <p style="font-size:16px;font-weight:700;margin-bottom:8px;">Sponsored Ad</p>
-        <p style="font-size:13px;color:#9ca3af;">30 सेकंड की ऐड चलने के बाद आपका पेपर रिज़ल्ट तुरंत दिखेगा।</p>
-      </div>
-    </div>
-    <button class="skip-ad-btn" id="skipAdBtn" onclick="finishAdAndShowResult()">रिज़ल्ट देखें ➜</button>
-  </div>
-
-  <script>
-    // तुम्हारी API Key यहाँ जोड़ दी गई है:
-    const DEFAULT_API_KEY = "AQ.Ab8RN6J2ebsgM5ZHC83Iatlr317k45B3enTPtNvT6ijs8RmgKQ";
-
-    let selectedBase64 = null;
-    let selectedMimeType = "image/jpeg";
-    let pendingAiPromise = null;
-    let pendingAiResult = "";
-    let adInterval = null;
-    let isRecognizing = false;
-    let recognition = null;
-
-    // लोकल स्टोरेज से API Key और हिस्ट्री लोड करें
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    apiKeyInput.value = localStorage.getItem("student_ai_api_key") || DEFAULT_API_KEY;
-    renderHistory();
-
-    function saveApiKey() {
-      localStorage.setItem("student_ai_api_key", apiKeyInput.value.trim());
-      alert("API Key सेव हो गई!");
-    }
-
-    function toggleSidebar(open) {
-      document.getElementById("sidebar").classList.toggle("open", open);
-      document.getElementById("sidebarOverlay").style.display = open ? "block" : "none";
-      if (open) renderHistory();
-    }
-
-    function openUploadSheet(showDrive) {
-      document.getElementById("driveOptionBtn").style.display = showDrive ? "flex" : "none";
-      document.getElementById("uploadModal").style.display = "flex";
-    }
-    function closeUploadSheet() {
-      document.getElementById("uploadModal").style.display = "none";
-    }
-    function pickCamera() { closeUploadSheet(); document.getElementById("cameraInput").click(); }
-    function pickGallery() { closeUploadSheet(); document.getElementById("galleryInput").click(); }
-    function pickDriveFile() { closeUploadSheet(); document.getElementById("driveFileInput").click(); }
-
-    function handleFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      selectedMimeType = file.type || "image/jpeg";
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        selectedBase64 = dataUrl.split(",")[1];
-        document.getElementById("previewImg").src = file.type.startsWith("image/") ? dataUrl : "";
-        document.getElementById("previewName").textContent = file.name || "फोटो चुनी गई";
-        document.getElementById("previewBar").style.display = "flex";
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
-
-    function clearSelectedImage() {
-      selectedBase64 = null;
-      document.getElementById("previewBar").style.display = "none";
-      document.getElementById("previewImg").src = "";
-    }
-
-    // माइक (Voice to Text)
-    function toggleVoice() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        alert("इस ब्राउज़र में माइक सपोर्ट नहीं है। Chrome यूज़ करें।");
-        return;
-      }
-      const micBtn = document.getElementById("micBtn");
-      if (isRecognizing && recognition) {
-        recognition.stop();
-        return;
-      }
-      recognition = new SpeechRecognition();
-      recognition.lang = "hi-IN";
-      recognition.interimResults = false;
-      recognition.onstart = () => { isRecognizing = true; micBtn.classList.add("recording"); };
-      recognition.onend = () => { isRecognizing = false; micBtn.classList.remove("recording"); };
-      recognition.onresult = (e) => {
-        const text = e.results[0][0].transcript;
-        const input = document.getElementById("textInput");
-        input.value = (input.value ? input.value + " " : "") + text;
-      };
-      recognition.start();
-    }
-
-    function appendMessage(role, text, imgDataUrl) {
-      const welcome = document.getElementById("welcomeCard");
-      if (welcome) welcome.remove();
-      const chatArea = document.getElementById("chatArea");
-      const div = document.createElement("div");
-      div.className = "msg " + role;
-      div.textContent = text;
-      if (imgDataUrl) {
-        const img = document.createElement("img");
-        img.src = imgDataUrl;
-        div.appendChild(img);
-      }
-      chatArea.appendChild(div);
-      chatArea.scrollTop = chatArea.scrollHeight;
-    }
-
-    // Send बटन दबाने पर: 30-सेकंड ऐड चलाएँ + बैकग्राउंड में पेपर चेक करें
-    function handleSendClick() {
-      const text = document.getElementById("textInput").value.trim();
-      if (!text && !selectedBase64) {
-        alert("पहले पेपर की फोटो डालें या कुछ लिखें/बोलें।");
-        return;
-      }
-
-      const imgPreview = selectedBase64 ? `data:${selectedMimeType};base64,${selectedBase64}` : null;
-      const userPrompt = text || "कृपया इस पेपर को ध्यान से चेक करें, हर सही और गलत उत्तर बताएं, स्पेलिंग की गलतियाँ सुधारें और कुल मार्क्स दें।";
-
-      appendMessage("user", text || "पेपर चेक करें", imgPreview);
-      document.getElementById("textInput").value = "";
-
-      const imgToSend = selectedBase64;
-      const mimeToSend = selectedMimeType;
-      clearSelectedImage();
-
-      // बैकग्राउंड में फ्री Gemini API कॉल शुरू करें
-      pendingAiResult = "";
-      pendingAiPromise = callGeminiAI(userPrompt, imgToSend, mimeToSend)
-        .then(res => { pendingAiResult = res; return res; })
-        .catch(err => { pendingAiResult = "एरर: " + err.message; return pendingAiResult; });
-
-      // 30-सेकंड ऐड स्क्रीन दिखाएँ
-      start30SecAd(userPrompt);
-    }
-
-    function start30SecAd(promptForHistory) {
-      const overlay = document.getElementById("adOverlay");
-      const timerText = document.getElementById("adTimerText");
-      const skipBtn = document.getElementById("skipAdBtn");
-
-      overlay.style.display = "flex";
-      skipBtn.style.display = "none";
-      let secondsLeft = 30;
-      timerText.textContent = `पेपर चेक हो रहा है... कृपया ${secondsLeft} सेकंड रुकें`;
-
-      clearInterval(adInterval);
-      adInterval = setInterval(() => {
-        secondsLeft--;
-        if (secondsLeft > 0) {
-          timerText.textContent = `पेपर चेक हो रहा है... कृपया ${secondsLeft} सेकंड रुकें`;
-        } else {
-          clearInterval(adInterval);
-          timerText.textContent = "✅ आपका पेपर चेक हो गया है!";
-          skipBtn.style.display = "inline-block";
-          skipBtn.dataset.prompt = promptForHistory;
+        // Plus मेनू उघडणे/बंद करणे
+        function toggleMenu() {
+            const menu = document.getElementById("uploadMenu");
+            menu.style.display = (menu.style.display === "block") ? "none" : "block";
         }
-      }, 1000);
-    }
 
-    async function finishAdAndShowResult() {
-      document.getElementById("adOverlay").style.display = "none";
-      const prompt = document.getElementById("skipAdBtn").dataset.prompt || "Paper Check";
-      if (!pendingAiResult && pendingAiPromise) {
-        appendMessage("ai", "उत्तर लोड हो रहा है...");
-        await pendingAiPromise;
-      }
-      const finalAns = pendingAiResult || "कोई उत्तर नहीं मिला।";
-      appendMessage("ai", finalAns);
-      saveHistoryItem(prompt, finalAns);
-    }
+        // स्क्रीनवर इतरत्र क्लिक केल्यास मेनू बंद करा
+        document.addEventListener("click", function(e) {
+            const menu = document.getElementById("uploadMenu");
+            const plusBtn = document.getElementById("plusBtn");
+            if (!menu.contains(e.target) && e.target !== plusBtn) {
+                menu.style.display = "none";
+            }
+        });
 
-    // फ्री Google Gemini API कॉल
-    async function callGeminiAI(prompt, base64Data, mimeType) {
-      const apiKey = (localStorage.getItem("student_ai_api_key") || DEFAULT_API_KEY).trim();
-      if (!apiKey) {
-        return "कृपया ऊपर 3-लाइन (☰) मेनू में जाकर अपनी फ्री Google Gemini API Key डालें।";
-      }
+        function triggerCamera() {
+            document.getElementById("uploadMenu").style.display = "none";
+            document.getElementById("cameraInput").click();
+        }
 
-      const parts = [{ text: prompt }];
-      if (base64Data) {
-        parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
-      }
+        function triggerGallery() {
+            document.getElementById("uploadMenu").style.display = "none";
+            document.getElementById("galleryInput").click();
+        }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] })
-      });
+        // फाईल निवडल्यावर प्रोसेस करणे
+        document.getElementById("cameraInput").addEventListener("change", handleFiles);
+        document.getElementById("galleryInput").addEventListener("change", handleFiles);
 
-      const data = await response.json();
-      if (data.error) throw new Error(data.error.message || "API Error");
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "AI से कोई जवाब नहीं मिला।";
-    }
+        function handleFiles(event) {
+            const files = event.target.files;
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    const base64Data = dataUrl.split(',')[1];
+                    selectedImages.push({
+                        mimeType: file.type || "image/jpeg",
+                        data: base64Data,
+                        previewUrl: dataUrl
+                    });
+                    renderPreviews();
+                };
+                reader.readAsDataURL(file);
+            }
+            event.target.value = "";
+        }
 
-    // लोकल हिस्ट्री (बिना Gmail लॉग इन के डिवाइस में सेव रहेगी)
-    function saveHistoryItem(question, answer) {
-      const history = JSON.parse(localStorage.getItem("student_ai_history") || "[]");
-      history.unshift({
-        time: new Date().toLocaleString("hi-IN"),
-        q: question.slice(0, 60),
-        a: answer
-      });
-      localStorage.setItem("student_ai_history", JSON.stringify(history.slice(0, 30)));
-    }
+        // फोटो प्रिव्ह्यू दाखवणे
+        function renderPreviews() {
+            const container = document.getElementById("previewContainer");
+            container.innerHTML = "";
+            selectedImages.forEach((img, index) => {
+                const wrapper = document.createElement("div");
+                wrapper.className = "img-wrapper";
+                wrapper.innerHTML = `
+                    <img src="${img.previewUrl}" alt="paper">
+                    <button class="remove-img" onclick="removeImage(${index})">×</button>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
 
-    function renderHistory() {
-      const list = document.getElementById("historyList");
-      const history = JSON.parse(localStorage.getItem("student_ai_history") || "[]");
-      if (!history.length) {
-        list.innerHTML = `<p style="font-size:13px;color:#6b7280;text-align:center;margin-top:20px;">अभी कोई हिस्ट्री नहीं है।</p>`;
-        return;
-      }
-      list.innerHTML = history.map((item, idx) => `
-        <div class="history-item" onclick="openHistoryItem(${idx})">
-          <div style="font-weight:700;m
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            renderPreviews();
+        }
+
+        // पेपर चेक करण्यासाठी Gemini API ला कॉल करणे
+        async function checkPaper() {
+            if (!GEMINI_API_KEY || GEMINI_API_KEY === "इथे_तुमची_API_KEY_टाका") {
+                alert("कोडमध्ये तुमची Gemini API Key टाकलेली नाही!");
+                return;
+            }
+
+            if (selectedImages.length === 0) {
+                alert("कृपया '+' बटनावरून प्रश्नपत्रिका आणि उत्तरपत्रिकेचे किमान एक तरी फोटो निवडा.");
+                return;
+            }
+
+            const userNote = document.getElementById("noteInput").value.trim();
+            const sendBtn = document.getElementById("sendBtn");
+            const loading = document.getElementById("loadingIndicator");
+            const resultsArea = document.getElementById("resultsArea");
+
+            sendBtn.disabled = true;
+            loading.style.display = "block";
+
+            let promptText = `तुम्ही एक अनुभवी शिक्षक आणि पेपर तपासणीस आहात. दिलेले फोटो प्रश्नपत्रिका आणि विद्यार्थ्याने सोडवलेली उत्तरपत्रिका यांचे आहेत.
+कृपया या पेपरची बारकाईने तपासणी करा आणि खालील स्वरूपात निकाल द्या:
+1. प्रत्येक प्रश्नानुसार आणि उपप्रश्नानुसार (उदा. प्र.१ (अ) - १, २, ३...) तपासणी करा.
+2. प्रत्येक प्रश्नाला किती पैकी किती गुण (Marks) दिले आहेत ते स्पष्ट लिहा.
+3. जिथे उत्तर चुकले आहे किंवा गुण कापले आहेत, तिथे नक्की काय चुकले ते सांगा.
+4. चुकलेल्या प्रश्नाचे बरोबर आणि आदर्श उत्तर (Correct Answer) काय असायला हवे होते ते स्पष्ट लिहा.
+5. शेवटी एकूण मिळालेले गुण (Total Marks) आणि थोडक्यात सुधारणेसाठी सल्ला द्या.
+उत्तर मराठीत (किंवा पेपर ज्या भाषेत आहे त्या भाषेत) स्पष्ट आणि वाचण्यास सोपे द्या.`;
+
+            if (userNote) {
+                promptText += `\n\nविद्यार्थ्याची अतिरिक्त टीप: ${userNote}`;
+            }
+
+            const parts = [{ text: promptText }];
+            selectedImages.forEach(img => {
+                parts.push({
+                    inlineData: {
+                        mimeType: img.mimeType,
+                        data: img.data
+                    }
+                });
+            });
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: parts }]
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error.message || "API त्रुटी आली आहे.");
+                }
+
+                const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "माफ करा, उत्तर तयार करता आले नाही.";
+
+                const card = document.createElement("div");
+                card.className = "result-card";
+                card.textContent = aiText;
+                resultsArea.prepend(card);
+
+                selectedImages = [];
+                renderPreviews();
+                document.getElementById("noteInput").value = "";
+
+            } catch (err) {
+                alert("त्रुटी: " + err.message);
+            } finally {
+                sendBtn.disabled = false;
+                loading.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

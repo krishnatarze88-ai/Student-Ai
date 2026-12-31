@@ -1,0 +1,20 @@
+{
+  "name": "AI पेपर चेकर",
+  "short_name": "Paper Checker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a73e8",
+  "theme_color": "#1a73e8",
+  "icons": [
+    {
+      "src": "1798723129207.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "1798723129207.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

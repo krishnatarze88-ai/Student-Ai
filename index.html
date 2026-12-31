@@ -16,152 +16,228 @@
             background-color: #f0f2f5;
             color: #1c1e21;
             min-height: 100vh;
-            padding-top: 56px;    /* हेडरसाठी जागा */
-            padding-bottom: 85px; /* खालच्या बारसाठी जागा */
+            padding-top: 56px;
+            padding-bottom: 135px; /* बॅनर + खालच्या बारसाठी जागा */
         }
 
         /* वरचा फिक्स हेडर */
         header {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 0; left: 0; right: 0;
             height: 56px;
             background-color: #1a73e8;
             color: white;
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
+            padding: 0 14px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
             z-index: 1000;
         }
-        header h1 {
-            font-size: 18px;
-            font-weight: 600;
+        header h1 { font-size: 17px; font-weight: 600; }
+        .credit-badge {
+            background: #ffeb3b;
+            color: #1c1e21;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
         }
 
         /* मुख्य स्क्रीन */
         #mainContent {
-            padding: 14px;
+            padding: 12px;
             max-width: 600px;
             margin: 0 auto;
         }
         .welcome-card {
             background: white;
-            padding: 18px;
+            padding: 16px;
             border-radius: 12px;
             text-align: center;
             box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
-        .welcome-card h2 {
-            font-size: 17px;
-            color: #1a73e8;
+        .welcome-card h2 { font-size: 16px; color: #1a73e8; margin-bottom: 6px; }
+        .welcome-card p { font-size: 13.5px; color: #444; line-height: 1.5; }
+
+        /* Watch Ad & Unlock कार्ड */
+        .ad-unlock-card {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border: 1px solid #ffb74d;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .ad-unlock-card p {
+            font-size: 13.5px;
+            color: #e65100;
+            font-weight: 600;
             margin-bottom: 8px;
         }
-        .welcome-card p {
-            font-size: 14px;
-            color: #444;
-            line-height: 1.6;
+        .watch-ad-btn {
+            background: #e65100;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 24px;
+            font-size: 14.5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 2px 6px rgba(230,81,0,0.3);
+        }
+        .watch-ad-btn:disabled {
+            background: #188038;
+            box-shadow: none;
         }
 
-        /* लोडिंग मेसेज */
+        /* लोडिंग व रिझल्ट */
         .loading {
             text-align: center;
-            padding: 18px;
+            padding: 16px;
             background: #e8f0fe;
             color: #1a73e8;
             font-weight: bold;
-            font-size: 15px;
+            font-size: 14.5px;
             border-radius: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             display: none;
         }
-
-        /* रिझल्ट कार्ड */
         .result-card {
             background: white;
-            padding: 16px;
+            padding: 15px;
             border-radius: 12px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             line-height: 1.6;
-            font-size: 15px;
+            font-size: 14.5px;
             white-space: pre-wrap;
             word-wrap: break-word;
         }
 
-        /* खालचा फिक्स बार कंटेनर */
+        /* ३० सेकंद ॲड मॉडेल (फुल-स्क्रीन) */
+        #adModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.92);
+            z-index: 2000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+        .ad-box {
+            background: #222;
+            border: 2px solid #ffb74d;
+            border-radius: 14px;
+            padding: 22px;
+            width: 100%;
+            max-width: 360px;
+        }
+        .ad-timer {
+            font-size: 42px;
+            font-weight: bold;
+            color: #ffeb3b;
+            margin: 12px 0;
+        }
+        .ad-open-link {
+            display: inline-block;
+            background: #1a73e8;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .ad-close-btn {
+            background: #188038;
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 12px;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* छोटा बॅनर ॲड स्लॉट (320x50) */
+        .banner-ad-slot {
+            width: 100%;
+            min-height: 50px;
+            background: #fafafa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 11px;
+            color: #888;
+            overflow: hidden;
+        }
+
+        /* खालचा फिक्स बार */
         .bottom-wrapper {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            bottom: 0; left: 0; right: 0;
             background: white;
             border-top: 1px solid #d0d7de;
             z-index: 1000;
             box-shadow: 0 -2px 8px rgba(0,0,0,0.08);
         }
-
-        /* निवडलेल्या फोटोचा प्रिव्ह्यू */
         #previewContainer {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             overflow-x: auto;
             padding: 8px 12px;
             background: #f6f8fa;
             border-bottom: 1px solid #e1e4e8;
         }
-        #previewContainer:empty {
-            display: none;
-        }
-        .img-wrapper {
-            position: relative;
-            flex-shrink: 0;
-        }
+        #previewContainer:empty { display: none; }
+        .img-wrapper { position: relative; flex-shrink: 0; }
         .img-wrapper img {
-            width: 60px;
-            height: 60px;
+            width: 56px; height: 56px;
             object-fit: cover;
             border-radius: 8px;
             border: 2px solid #1a73e8;
         }
         .remove-img {
             position: absolute;
-            top: -6px;
-            right: -6px;
+            top: -6px; right: -6px;
             background: #e53935;
             color: white;
             border: none;
             border-radius: 50%;
-            width: 22px;
-            height: 22px;
-            font-size: 14px;
-            line-height: 22px;
+            width: 20px; height: 20px;
+            font-size: 13px;
+            line-height: 20px;
             text-align: center;
             cursor: pointer;
             font-weight: bold;
         }
-
-        /* खालची बटणे */
         .bottom-bar {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 10px 12px;
+            padding: 8px 12px;
             max-width: 600px;
             margin: 0 auto;
-            position: relative;
         }
         .plus-btn {
             background: #1a73e8;
             color: white;
             border: none;
-            width: 46px;
-            height: 46px;
+            width: 44px; height: 44px;
             border-radius: 50%;
-            font-size: 28px;
-            line-height: 46px;
+            font-size: 26px;
+            line-height: 44px;
             text-align: center;
             cursor: pointer;
             flex-shrink: 0;
@@ -170,10 +246,10 @@
         #noteInput {
             flex: 1;
             min-width: 0;
-            padding: 12px 14px;
+            padding: 11px 14px;
             border: 1px solid #ccc;
             border-radius: 24px;
-            font-size: 15px;
+            font-size: 14.5px;
             outline: none;
         }
         .send-btn {
@@ -181,37 +257,35 @@
             color: white;
             border: none;
             padding: 0 18px;
-            height: 46px;
+            height: 44px;
             border-radius: 24px;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: bold;
             cursor: pointer;
             flex-shrink: 0;
         }
-        .send-btn:disabled {
-            background: #9e9e9e;
-        }
+        .send-btn:disabled { background: #9e9e9e; }
 
-        /* Plus मेनू (कॅमेरा / गॅलरी) */
+        /* Plus मेनू */
         #uploadMenu {
             display: none;
             position: fixed;
-            bottom: 72px;
+            bottom: 120px;
             left: 12px;
             background: white;
             border-radius: 12px;
             box-shadow: 0 4px 18px rgba(0,0,0,0.25);
             overflow: hidden;
             z-index: 1100;
-            width: 230px;
+            width: 225px;
             border: 1px solid #e0e0e0;
         }
         .menu-item {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 15px 16px;
-            font-size: 15px;
+            padding: 14px 16px;
+            font-size: 14.5px;
             font-weight: 500;
             color: #1c1e21;
             cursor: pointer;
@@ -221,31 +295,32 @@
             width: 100%;
             text-align: left;
         }
-        .menu-item:last-child {
-            border-bottom: none;
-        }
-        .menu-item:active {
-            background: #e8f0fe;
-        }
-        input[type="file"] {
-            display: none;
-        }
+        .menu-item:last-child { border-bottom: none; }
+        input[type="file"] { display: none; }
     </style>
 </head>
 <body>
 
     <header>
         <h1>📝 AI पेपर चेकर</h1>
+        <div class="credit-badge" id="creditBadge">क्रेडिट: 0/3</div>
     </header>
 
     <div id="mainContent">
         <div class="welcome-card">
             <h2>पेपर कसा चेक करायचा?</h2>
             <p>
-                १. खालच्या निळ्या <b>+</b> बटनावर दाबून प्रश्नपत्रिका आणि सोडवलेल्या उत्तरपत्रिकेचे फोटो जोडा.<br>
-                २. हवे असल्यास एकूण मार्क किंवा काही टीप खाली टाईप करा.<br>
-                ३. हिरव्या <b>Send</b> बटनावर दाबा — लगेच तुमचा पेपर चेक होईल!
+                १. १० फोटो अपलोड करून पेपर चेक करण्यासाठी आधी <b>३ ॲड्स (३ क्रेडिट्स)</b> बघा.<br>
+                २. खालच्या निळ्या <b>+</b> बटनावरून फोटो जोडा आणि <b>Send</b> दाबा.
             </p>
+        </div>
+
+        <!-- Watch Ad & Unlock बटन -->
+        <div class="ad-unlock-card">
+            <p id="adStatusText">🔒 १० फोटो अपलोड करण्यासाठी ३ क्रेडिट्स (३ ॲड्स) आवश्यक आहेत</p>
+            <button type="button" class="watch-ad-btn" id="watchAdBtn" onclick="startAdTimer()">
+                🎬 Watch Ad & Unlock (0/3 क्रेडिट्स)
+            </button>
         </div>
 
         <div id="loadingIndicator" class="loading">
@@ -253,6 +328,21 @@
         </div>
 
         <div id="resultsArea"></div>
+    </div>
+
+    <!-- ३० सेकंद ॲड पॉपअप -->
+    <div id="adModal">
+        <div class="ad-box">
+            <h3 style="color:#ffb74d; margin-bottom:6px;">स्पॉन्सर्ड ॲड सुरू आहे...</h3>
+            <p style="font-size:13px; color:#ccc;">१ क्रेडिट मिळवण्यासाठी ३० सेकंद थांबा</p>
+            <div class="ad-timer" id="adTimerText">30</div>
+            <!-- 👇 तुमची Direct Link ॲड इथे आपोआप उघडेल -->
+            <a href="#" id="adDirectLinkBtn" target="_blank" class="ad-open-link">👉 ॲड उघडा (Open Ad)</a>
+            <br>
+            <button type="button" class="ad-close-btn" id="adCloseBtn" onclick="claimCreditAndClose()">
+                ✅ १ क्रेडिट मिळवा आणि बंद करा
+            </button>
+        </div>
     </div>
 
     <!-- कॅमेरा आणि गॅलरी इनपुट -->
@@ -265,7 +355,7 @@
         <button type="button" class="menu-item" onclick="triggerGallery()">🖼️ गॅलरीतून निवडा</button>
     </div>
 
-    <!-- खालचा फिक्स बार -->
+    <!-- खालचा फिक्स बार + छोटा बॅनर -->
     <div class="bottom-wrapper">
         <div id="previewContainer"></div>
         <div class="bottom-bar">
@@ -273,13 +363,91 @@
             <input type="text" id="noteInput" placeholder="टीप (उदा. एकूण ४० गुण)...">
             <button type="button" class="send-btn" id="sendBtn" onclick="checkPaper()">Send</button>
         </div>
+        <!-- 👇 इथे तुमचा 320x50 छोट्या बॅनर ॲडचा कोड पेस्ट करा -->
+        <div class="banner-ad-slot" id="bannerAdSlot">
+            Ad Banner (320x50) — तुमची ॲड की इथे बसेल
+        </div>
     </div>
 
     <script>
         const GEMINI_API_KEY = "AQ.Ab8RN6JQHWZ3xsNsQQCoA12OoJtdSe2dezim5RkwHqtt4rZweg";
+
+        // 👇 इथे " " मध्ये तुमची Adsterra Smartlink / Direct Link ॲड की टाका
+        const AD_DIRECT_LINK = "https://www.google.com"; 
+
         let selectedImages = [];
+        let adCredits = parseInt(localStorage.getItem("paper_checker_credits") || "0", 10);
+        let adTimerInterval = null;
+        const REQUIRED_CREDITS = 3;
+        const MAX_PHOTOS = 10;
+
+        // पेज लोड झाल्यावर क्रेडिट्स अपडेट करा
+        updateCreditUI();
+        document.getElementById("adDirectLinkBtn").href = AD_DIRECT_LINK;
+
+        function updateCreditUI() {
+            const badge = document.getElementById("creditBadge");
+            const statusText = document.getElementById("adStatusText");
+            const watchBtn = document.getElementById("watchAdBtn");
+
+            badge.textContent = `क्रेडिट: ${adCredits}/${REQUIRED_CREDITS}`;
+
+            if (adCredits >= REQUIRED_CREDITS) {
+                statusText.textContent = "✅ अनलॉक झाले! आता तुम्ही १० फोटो अपलोड करून पेपर चेक करू शकता.";
+                statusText.style.color = "#188038";
+                watchBtn.textContent = `✅ अनलॉक झाले (${adCredits}/${REQUIRED_CREDITS} क्रेडिट्स)`;
+                watchBtn.disabled = true;
+            } else {
+                statusText.textContent = `🔒 १० फोटो अपलोड करण्यासाठी अजून ${REQUIRED_CREDITS - adCredits} ॲड बघाव्या लागतील`;
+                statusText.style.color = "#e65100";
+                watchBtn.textContent = `🎬 Watch Ad & Unlock (${adCredits}/${REQUIRED_CREDITS} क्रेडिट्स)`;
+                watchBtn.disabled = false;
+            }
+        }
+
+        // ३० सेकंदाची ॲड सुरू करणे
+        function startAdTimer() {
+            if (adCredits >= REQUIRED_CREDITS) return;
+
+            const modal = document.getElementById("adModal");
+            const timerText = document.getElementById("adTimerText");
+            const closeBtn = document.getElementById("adCloseBtn");
+
+            // जर खरी ॲड लिंक असेल तर नवीन टॅबमध्ये उघडा
+            if (AD_DIRECT_LINK && AD_DIRECT_LINK !== "https://www.google.com") {
+                window.open(AD_DIRECT_LINK, "_blank");
+            }
+
+            modal.style.display = "flex";
+            closeBtn.style.display = "none";
+            let timeLeft = 30;
+            timerText.textContent = timeLeft;
+
+            if (adTimerInterval) clearInterval(adTimerInterval);
+            adTimerInterval = setInterval(() => {
+                timeLeft--;
+                timerText.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(adTimerInterval);
+                    timerText.textContent = "पूर्ण!";
+                    closeBtn.style.display = "inline-block";
+                }
+            }, 1000);
+        }
+
+        function claimCreditAndClose() {
+            adCredits++;
+            localStorage.setItem("paper_checker_credits", adCredits.toString());
+            document.getElementById("adModal").style.display = "none";
+            updateCreditUI();
+        }
 
         function toggleMenu() {
+            if (adCredits < REQUIRED_CREDITS) {
+                alert(`फोटो अपलोड करण्यासाठी आधी ३ ॲड्स (३ क्रेडिट्स) बघा. सध्या तुमच्याकडे ${adCredits}/3 क्रेडिट्स आहेत.`);
+                startAdTimer();
+                return;
+            }
             const menu = document.getElementById("uploadMenu");
             menu.style.display = (menu.style.display === "block") ? "none" : "block";
         }
@@ -308,6 +476,10 @@
         function handleFiles(event) {
             const files = event.target.files;
             for (let i = 0; i < files.length; i++) {
+                if (selectedImages.length >= MAX_PHOTOS) {
+                    alert("तुम्ही एका वेळी जास्तीत जास्त १० फोटो अपलोड करू शकता.");
+                    break;
+                }
                 const file = files[i];
                 const reader = new FileReader();
                 reader.onload = function(e) {
@@ -345,6 +517,12 @@
         }
 
         async function checkPaper() {
+            if (adCredits < REQUIRED_CREDITS) {
+                alert(`पेपर चेक करण्यासाठी आधी ३ ॲड्स बघा! सध्या तुमच्याकडे ${adCredits}/3 क्रेडिट्स आहेत.`);
+                startAdTimer();
+                return;
+            }
+
             if (selectedImages.length === 0) {
                 alert("कृपया निळ्या '+' बटनावरून प्रश्नपत्रिका आणि उत्तरपत्रिकेचे फोटो निवडा.");
                 return;
@@ -388,34 +566,4 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        contents: [{ parts: parts }]
-                    })
-                });
-
-                const data = await response.json();
-
-                if (data.error) {
-                    throw new Error(data.error.message || "API त्रुटी आली आहे.");
-                }
-
-                const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || "माफ करा, उत्तर तयार करता आले नाही.";
-
-                const card = document.createElement("div");
-                card.className = "result-card";
-                card.textContent = aiText;
-                resultsArea.prepend(card);
-
-                selectedImages = [];
-                renderPreviews();
-                document.getElementById("noteInput").value = "";
-
-            } catch (err) {
-                alert("त्रुटी: " + err.message);
-            } finally {
-                sendBtn.disabled = false;
-                loading.style.display = "none";
-            }
-        }
-    </script>
-</body>
-</html>
+                  
